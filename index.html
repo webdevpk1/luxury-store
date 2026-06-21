@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURELLE — A Considered Collection</title>
+<style>
+  :root{
+    --ink:#0d1210;
+    --parchment:#f3ecdf;
+    --brass:#ad8a52;
+    --brass-light:#cdae78;
+    --wine:#5c1f2e;
+    --sage:#6b7a63;
+    --mist:#bdb5a4;
+    --line:rgba(243,236,223,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--parchment);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sans{font-family:Helvetica,Arial,sans-serif;}
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;}
+  ::selection{background:var(--brass);color:var(--ink);}
+
+  /* ---------- Utility caption / label style ---------- */
+  .label{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.7rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+  }
+
+  /* ---------- Top strip ---------- */
+  .topstrip{
+    font-family:Helvetica,Arial,sans-serif;
+    text-align:center;
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--mist);
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 28px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .wordmark{
+    font-size:1.55rem;
+    letter-spacing:0.12em;
+    font-weight:400;
+  }
+  nav{
+    display:none;
+    gap:30px;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  @media(min-width:820px){ nav{display:flex;} }
+  nav a{
+    position:relative;
+    padding-bottom:4px;
+  }
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0;bottom:0;
+    width:0;height:1px;
+    background:var(--brass);
+    transition:width .35s ease;
+  }
+  nav a:hover::after{ width:100%; }
+  .bag{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.78rem;
+    letter-spacing:0.05em;
+    border:1px solid var(--line);
+    padding:9px 16px;
+    border-radius:2px;
+  }
+  .bag span{ color:var(--brass-light); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:90px 28px 100px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    top:-30%;left:50%;
+    width:900px;height:900px;
+    background:radial-gradient(circle, rgba(173,138,82,0.16), transparent 60%);
+    transform:translateX(-50%);
+    pointer-events:none;
+  }
+  .hero .label{ margin-bottom:22px; }
+  .hero h1{
+    font-size:clamp(2.6rem,8vw,5.2rem);
+    font-weight:400;
+    letter-spacing:0.01em;
+    line-height:1.05;
+    max-width:850px;
+    margin:0 auto 26px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--brass-light);
+  }
+  .hero p{
+    max-width:480px;
+    margin:0 auto 36px;
+    color:var(--mist);
+    font-size:1rem;
+  }
+  .hero-cta{
+    display:inline-flex;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .btn{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.8rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:15px 30px;
+    border-radius:2px;
+    display:inline-block;
+  }
+  .btn-primary{
+    background:var(--brass);
+    color:var(--ink);
+  }
+  .btn-outline{
+    border:1px solid var(--line);
+    color:var(--parchment);
+  }
+  .btn:hover{ opacity:0.85; }
+
+  /* ---------- Category rail ---------- */
+  .rail{
+    display:flex;
+    overflow-x:auto;
+    gap:1px;
+    background:var(--line);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{ display:none; }
+  .rail-item{
+    flex:1 0 200px;
+    background:var(--ink);
+    padding:34px 22px;
+    text-align:center;
+    cursor:pointer;
+    transition:background .3s ease;
+  }
+  .rail-item:hover{ background:#141a17; }
+  .rail-item svg{
+    margin:0 auto 16px;
+    width:34px;height:34px;
+    stroke:var(--brass-light);
+    fill:none;
+    stroke-width:1.1;
+  }
+  .rail-item .name{
+    font-size:0.95rem;
+    letter-spacing:0.03em;
+  }
+  .rail-item .count{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.68rem;
+    color:var(--mist);
+    letter-spacing:0.08em;
+    margin-top:6px;
+  }
+
+  /* ---------- Section heading ---------- */
+  section{ padding:90px 28px; max-width:1180px; margin:0 auto; }
+  .sec-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:50px;
+    gap:20px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    padding-bottom:22px;
+  }
+  .sec-head h2{
+    font-size:clamp(1.7rem,3.4vw,2.4rem);
+    font-weight:400;
+  }
+  .sec-head p{
+    color:var(--mist);
+    font-size:0.88rem;
+    max-width:320px;
+    font-family:Helvetica,Arial,sans-serif;
+  }
+
+  /* ---------- Product grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:1px;
+    background:var(--line);
+  }
+  .card{
+    background:var(--ink);
+    padding:34px 26px 28px;
+    position:relative;
+    transition:background .3s ease;
+  }
+  .card:hover{ background:#131815; }
+  .card .frame{
+    height:190px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card .frame svg{
+    width:64px;height:64px;
+    stroke:var(--brass-light);
+    fill:none;
+    stroke-width:0.9;
+    opacity:0.9;
+  }
+  .seal{
+    position:absolute;
+    top:10px;right:10px;
+    width:30px;height:30px;
+    border-radius:50%;
+    border:1px solid var(--brass);
+    color:var(--brass-light);
+    font-family:Georgia,serif;
+    font-size:0.62rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:scale(0.7);
+    transition:all .3s ease;
+  }
+  .card:hover .seal{ opacity:1; transform:scale(1); }
+  .card .cat{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.66rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--sage);
+    margin-bottom:8px;
+  }
+  .card h3{
+    font-size:1.18rem;
+    font-weight:400;
+    margin-bottom:8px;
+  }
+  .card .desc{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.84rem;
+    color:var(--mist);
+    margin-bottom:18px;
+    min-height:40px;
+  }
+  .card .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .price{
+    font-family:Helvetica,Arial,sans-serif;
+    letter-spacing:0.04em;
+    color:var(--brass-light);
+  }
+  .addbtn{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:2px;
+    background:transparent;
+    color:var(--parchment);
+    cursor:pointer;
+  }
+  .addbtn:hover{ border-color:var(--brass); color:var(--brass-light); }
+
+  /* ---------- Editorial / signature divider ---------- */
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    color:var(--mist);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+  .divider::before,.divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  /* ---------- Promise strip ---------- */
+  .promise{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:1px;
+    background:var(--line);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .promise-item{
+    background:var(--ink);
+    padding:40px 28px;
+    text-align:center;
+  }
+  .promise-item svg{
+    width:28px;height:28px;
+    stroke:var(--brass-light);
+    fill:none;
+    stroke-width:1.1;
+    margin:0 auto 16px;
+  }
+  .promise-item h4{
+    font-size:1rem;
+    margin-bottom:8px;
+    font-weight:400;
+  }
+  .promise-item p{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.82rem;
+    color:var(--mist);
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:60px 28px 36px;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+  footer .wordmark{ margin-bottom:14px; display:inline-block; }
+  footer p{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.78rem;
+    color:var(--mist);
+    max-width:420px;
+    margin:0 auto 22px;
+  }
+  footer .small{
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.68rem;
+    color:#5a5650;
+    letter-spacing:0.05em;
+  }
+
+  /* ---------- Sticky bag drawer ---------- */
+  .drawer-toggle{
+    position:fixed;
+    bottom:22px;right:22px;
+    background:var(--brass);
+    color:var(--ink);
+    width:56px;height:56px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Helvetica,Arial,sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    z-index:200;
+  }
+  .drawer{
+    position:fixed;
+    top:0;right:0;
+    width:min(340px,88vw);
+    height:100%;
+    background:#101512;
+    border-left:1px solid var(--line);
+    transform:translateX(100%);
+    transition:transform .35s ease;
+    z-index:210;
+    padding:26px 22px;
+    overflow-y:auto;
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer h3{ font-size:1.1rem; margin-bottom:20px; }
+  .drawer .close{
+    position:absolute;
+    top:22px;right:22px;
+    cursor:pointer;
+    font-family:Helvetica,Arial,sans-serif;
+    color:var(--mist);
+  }
+  .drawer-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.85rem;
+  }
+  .drawer-empty{
+    font-family:Helvetica,Arial,sans-serif;
+    color:var(--mist);
+    font-size:0.85rem;
+    margin-top:30px;
+    text-align:center;
+  }
+  .drawer-total{
+    margin-top:24px;
+    display:flex;
+    justify-content:space-between;
+    font-family:Helvetica,Arial,sans-serif;
+    font-size:0.9rem;
+    border-top:1px solid var(--line);
+    padding-top:18px;
+  }
+  .drawer .btn{ width:100%; text-align:center; margin-top:18px; }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+    .reveal{ opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topstrip">Complimentary worldwide shipping on orders over $250 · Crafted to order</div>
+
+<header>
+  <div class="wordmark">AURELLE</div>
+  <nav>
+    <a href="#categories">Collections</a>
+    <a href="#featured">Featured</a>
+    <a href="#promise">Our Promise</a>
+    <a href="#contact">Enquire</a>
+  </nav>
+  <div class="bag" id="bagToggle" style="cursor:pointer;">Bag · <span id="bagCount">0</span></div>
+</header>
+
+<section class="hero" style="padding-bottom:0;">
+  <div class="label">A Considered Collection</div>
+  <h1>Quietly made.<br><em>Made to last.</em></h1>
+  <p class="sans">Fashion, jewellery, leather and home pieces chosen for craft, not noise — each one selected to be worn or used for years, not seasons.</p>
+  <div class="hero-cta">
+    <a href="#featured" class="btn btn-primary">View Featured Pieces</a>
+    <a href="#categories" class="btn btn-outline">Browse Collections</a>
+  </div>
+</section>
+
+<div class="rail" id="categories">
+  <div class="rail-item" data-cat="Ready-to-Wear">
+    <svg viewBox="0 0 48 48"><path d="M16 10l8 6 8-6 8 8-6 6v22H14V24l-6-6z"/></svg>
+    <div class="name">Ready-to-Wear</div>
+    <div class="count">14 pieces</div>
+  </div>
+  <div class="rail-item" data-cat="Fine Jewellery">
+    <svg viewBox="0 0 48 48"><circle cx="24" cy="28" r="12"/><path d="M16 16l8-10 8 10"/></svg>
+    <div class="name">Fine Jewellery</div>
+    <div class="count">22 pieces</div>
+  </div>
+  <div class="rail-item" data-cat="Leather & Bags">
+    <svg viewBox="0 0 48 48"><rect x="10" y="18" width="28" height="22" rx="2"/><path d="M17 18v-4a7 7 0 0114 0v4"/></svg>
+    <div class="name">Leather &amp; Bags</div>
+    <div class="count">11 pieces</div>
+  </div>
+  <div class="rail-item" data-cat="Watches & Time">
+    <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14"/><path d="M24 16v8l6 4"/></svg>
+    <div class="name">Watches &amp; Time</div>
+    <div class="count">8 pieces</div>
+  </div>
+  <div class="rail-item" data-cat="Home Atelier">
+    <svg viewBox="0 0 48 48"><path d="M24 8l16 12v20H8V20z"/><path d="M19 40V26h10v14"/></svg>
+    <div class="name">Home Atelier</div>
+    <div class="count">17 pieces</div>
+  </div>
+</div>
+
+<section id="featured">
+  <div class="sec-head reveal">
+    <h2>Featured this season</h2>
+    <p>A short, rotating edit — pieces our atelier is currently most proud of.</p>
+  </div>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<div class="divider">Crafted, Not Mass-Produced</div>
+
+<section id="promise">
+  <div class="promise">
+    <div class="promise-item reveal">
+      <svg viewBox="0 0 48 48"><path d="M8 24h32M24 8v32"/></svg>
+      <h4 class="sans">Worldwide Delivery</h4>
+      <p>Ships to most countries, tracked door to door.</p>
+    </div>
+    <div class="promise-item reveal">
+      <svg viewBox="0 0 48 48"><path d="M24 6l16 7v12c0 11-7 17-16 19-9-2-16-8-16-19V13z"/></svg>
+      <h4 class="sans">Authenticated Craft</h4>
+      <p>Every piece checked by hand before it ships.</p>
+    </div>
+    <div class="promise-item reveal">
+      <svg viewBox="0 0 48 48"><path d="M10 24a14 14 0 1128 0 14 14 0 11-28 0z"/><path d="M24 16v8l6 4"/></svg>
+      <h4 class="sans">Made to Order</h4>
+      <p>Most pieces are produced after you enquire — less waste, more care.</p>
+    </div>
+    <div class="promise-item reveal">
+      <svg viewBox="0 0 48 48"><path d="M14 24l7 7 13-15"/></svg>
+      <h4 class="sans">Easy Returns</h4>
+      <p>14-day return window, no questions asked.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="text-align:center;">
+  <div class="sec-head reveal" style="justify-content:center;border-bottom:none;text-align:center;">
+    <div>
+      <h2>Have a question about a piece?</h2>
+      <p class="sans" style="margin:14px auto 0;">Send us the item name and we'll confirm availability, sizing and delivery time for your country.</p>
+    </div>
+  </div>
+  <a href="mailto:hello@aurelle.example" class="btn btn-primary">Email the Atelier</a>
+</section>
+
+<footer>
+  <div class="wordmark">AURELLE</div>
+  <p>A Considered Collection — fashion, jewellery, leather and home pieces made with care, not haste.</p>
+  <div class="small">This is a demo storefront template — no real payment is processed. Replace product details, pricing and contact info before going live.</div>
+</footer>
+
+<div class="drawer-toggle" id="drawerToggle">🛍️</div>
+<div class="drawer" id="drawer">
+  <span class="close" id="drawerClose">Close ✕</span>
+  <h3>Your Bag</h3>
+  <div id="drawerContent"></div>
+</div>
+
+<script>
+const products = [
+  {cat:"Ready-to-Wear", name:"The Tailored Coat", desc:"Wool-blend, hand-finished seams.", price:280, img:"images/tailored-coat.jpg", icon:'<path d="M16 10l8 6 8-6 8 8-6 6v22H14V24l-6-6z"/>'},
+  {cat:"Fine Jewellery", name:"Brass Signet Ring", desc:"Solid brass, hand-engraved initial.", price:95, img:"images/signet-ring.jpg", icon:'<circle cx="24" cy="28" r="12"/><path d="M16 16l8-10 8 10"/>'},
+  {cat:"Leather & Bags", name:"Structured Tote", desc:"Full-grain leather, brass hardware.", price:340, img:"images/structured-tote.jpg", icon:'<rect x="10" y="18" width="28" height="22" rx="2"/><path d="M17 18v-4a7 7 0 0114 0v4"/>'},
+  {cat:"Watches & Time", name:"The Quiet Watch", desc:"Minimal dial, sapphire crystal.", price:410, img:"images/quiet-watch.jpg", icon:'<circle cx="24" cy="24" r="14"/><path d="M24 16v8l6 4"/>'},
+  {cat:"Home Atelier", name:"Hand-Poured Candle Trio", desc:"Cedar, amber and fig — boxed set.", price:68, img:"images/candle-trio.jpg", icon:'<path d="M24 8l16 12v20H8V20z"/><path d="M19 40V26h10v14"/>'},
+  {cat:"Ready-to-Wear", name:"Silk Wrap Dress", desc:"Mulberry silk, bias-cut.", price:225, img:"images/wrap-dress.jpg", icon:'<path d="M16 10l8 6 8-6 8 8-6 6v22H14V24l-6-6z"/>'},
+  {cat:"Fine Jewellery", name:"Layered Chain Necklace", desc:"18k gold-plated, adjustable.", price:130, img:"images/chain-necklace.jpg", icon:'<circle cx="24" cy="28" r="12"/><path d="M16 16l8-10 8 10"/>'},
+  {cat:"Leather & Bags", name:"Slim Card Wallet", desc:"Vegetable-tanned leather.", price:78, img:"images/card-wallet.jpg", icon:'<rect x="10" y="18" width="28" height="22" rx="2"/><path d="M17 18v-4a7 7 0 0114 0v4"/>'},
+];
+
+const grid = document.getElementById('productGrid');
+let cart = [];
+
+function renderProducts(){
+  grid.innerHTML = '';
+  products.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card reveal';
+    card.innerHTML = `
+      <div class="frame">
+        <img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <svg viewBox="0 0 48 48" style="display:none;">${p.icon}</svg>
+      </div>
+      <div class="seal">AU</div>
+      <div class="cat sans">${p.cat}</div>
+      <h3>${p.name}</h3>
+      <div class="desc sans">${p.desc}</div>
+      <div class="row">
+        <div class="price sans">$${p.price}</div>
+        <button class="addbtn" data-i="${i}">Add to Bag</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.querySelectorAll('.addbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-i'));
+      cart.push(products[idx]);
+      updateBag();
+      btn.textContent = 'Added ✓';
+      setTimeout(() => { btn.textContent = 'Add to Bag'; }, 1200);
+    });
+  });
+}
+
+function updateBag(){
+  document.getElementById('bagCount').textContent = cart.length;
+  const content = document.getElementById('drawerContent');
+  if(cart.length === 0){
+    content.innerHTML = '<div class="drawer-empty">Your bag is empty.</div>';
+    return;
+  }
+  let total = 0;
+  let html = '';
+  cart.forEach((item, i) => {
+    total += item.price;
+    html += `<div class="drawer-item"><span>${item.name}</span><span>$${item.price}</span></div>`;
+  });
+  html += `<div class="drawer-total"><span>Total</span><span>$${total}</span></div>`;
+  html += `<a href="mailto:hello@aurelle.example?subject=Enquiry%20from%20AURELLE%20bag" class="btn btn-primary">Enquire About These Pieces</a>`;
+  content.innerHTML = html;
+}
+
+renderProducts();
+updateBag();
+
+// Drawer open/close
+const drawer = document.getElementById('drawer');
+document.getElementById('drawerToggle').addEventListener('click', () => drawer.classList.add('open'));
+document.getElementById('bagToggle').addEventListener('click', () => drawer.classList.add('open'));
+document.getElementById('drawerClose').addEventListener('click', () => drawer.classList.remove('open'));
+
+// Category rail filter (scrolls to featured + filters)
+document.querySelectorAll('.rail-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const cat = item.getAttribute('data-cat');
+    document.querySelectorAll('#productGrid .card').forEach((card, i) => {
+      card.style.display = products[i].cat === cat ? '' : 'none';
+    });
+    document.getElementById('featured').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// Scroll reveal (vanilla, no external library)
+if('IntersectionObserver' in window){
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+} else {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+}
+</script>
+
+</body>
+</html>
